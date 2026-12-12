@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moneilla Fine Jewelry</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="announcement">TIMELESS ELEGANCE • MONEILLA FINE JEWELRY</div>
+
+<header class="header">
+    <a href="#" class="logo">
+        <span>MONEILLA</span>
+        <small>FINE JEWELRY</small>
+    </a>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#featured">Featured</a>
+        <a href="#shop">Shop</a>
+        <a href="#about">Our Story</a>
+    </nav>
+
+    <div class="header-actions">
+        <button id="loginToggle" class="login-button" type="button">Log In</button>
+        <button id="favoritesToggle" class="favorites-button" type="button" aria-label="Open favorites">♡ Favorites (<span id="favoritesCount">0</span>)</button>
+        <button id="cartToggle" class="cart-button" type="button">
+            Shopping Bag (<span id="cartCount">0</span>)
+        </button>
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">TIMELESS ELEGANCE</p>
+        <h1>Beauty in Every Detail.</h1>
+        <p>Discover elegant jewelry designed to make every moment unforgettable.</p>
+        <a href="#shop" class="gold-button">Explore Collection</a>
+    </div>
+</section>
+
+<section class="benefits">
+    <div>✧ <strong>Elegant Designs</strong><small>Timeless jewelry pieces</small></div>
+    <div>◇ <strong>Beautiful Details</strong><small>Made for special moments</small></div>
+    <div>♡ <strong>Easy Shopping</strong><small>Simple and convenient ordering</small></div>
+</section>
+
+<section class="section" id="featured">
+    <div class="section-title">
+        <p class="eyebrow">HANDPICKED FOR YOU</p>
+        <h2>Featured Collection</h2>
+        <p>Discover our selected favorites.</p>
+    </div>
+    <div id="featuredProducts" class="product-grid"></div>
+</section>
+
+<section class="banner">
+    <div>
+        <p class="eyebrow">THE ART OF ELEGANCE</p>
+        <h2>A Little Luxury, Every Day.</h2>
+        <a href="#shop" class="gold-button">Shop Now</a>
+    </div>
+</section>
+
+<section class="section shop-section" id="shop">
+    <div class="section-title">
+        <p class="eyebrow">EXPLORE OUR COLLECTION</p>
+        <h2>Shop Jewelry</h2>
+        <p>Choose your favorite pieces and check their availability.</p>
+    </div>
+
+    <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Search jewelry...">
+
+        <div class="categories">
+            <button class="category-btn active" data-category="all">All</button>
+            <button class="category-btn" data-category="Necklaces">Necklaces</button>
+            <button class="category-btn" data-category="Bracelets">Bracelets</button>
+            <button class="category-btn" data-category="Rings">Rings</button>
+            <button class="category-btn" data-category="Earrings">Earrings</button>
+        </div>
+
+        <select id="sortProducts">
+            <option value="default">Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+        </select>
+    </div>
+
+    <div class="stock-guide">
+        <span class="in-stock-dot"></span> In Stock
+        <span class="low-stock-dot"></span> Low Stock
+        <span class="out-stock-dot"></span> Out of Stock
+    </div>
+
+    <div id="productGrid" class="product-grid"></div>
+</section>
+
+<section class="about" id="about">
+    <p class="eyebrow">OUR STORY</p>
+    <h2>Elegance That Speaks Without Words.</h2>
+    <p>At Moneilla Fine Jewelry, we believe every piece tells a story. Discover jewelry that celebrates individuality, beauty, and meaningful moments.</p>
+</section>
+
+</main>
+
+<footer>
+    <div class="footer-logo">MONEILLA <small>FINE JEWELRY</small></div>
+    <p>Timeless beauty. Meaningful details.</p>
+    <p class="copyright">© 2026 Moneilla Fine Jewelry. All rights reserved.</p>
+</footer>
+
+<!-- CART BACKGROUND -->
+<div id="cartOverlay" class="overlay"></div>
+
+<!-- SHOPPING CART -->
+<aside id="cartPanel" class="cart-panel">
+    <div class="cart-heading">
+        <h2>Your Shopping Bag</h2>
+        <button id="closeCart" class="close-button">&times;</button>
+    </div>
+
+    <div id="cartItems" class="cart-items"></div>
+
+    <div class="cart-bottom">
+        <div class="total-row">
+            <span>Total</span>
+            <strong id="cartTotal">₱0.00</strong>
+        </div>
+        <button id="checkoutButton" class="main-button">Proceed to Checkout</button>
+    </div>
+</aside>
+
+<!-- FAVORITES BACKGROUND AND PANEL -->
+<div id="favoritesOverlay" class="overlay"></div>
+<aside id="favoritesPanel" class="cart-panel favorites-panel" aria-label="Favorite jewelry">
+    <div class="cart-heading">
+        <h2>Your Favorites</h2>
+        <button id="closeFavorites" class="close-button" type="button" aria-label="Close favorites">&times;</button>
+    </div>
+    <div id="favoritesItems" class="cart-items"></div>
+</aside>
+
+<!-- DEMO LOGIN -->
+<div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-box login-box">
+        <button id="closeLogin" class="close-button" type="button" aria-label="Close login">&times;</button>
+        <p class="eyebrow">WELCOME TO MONEILLA</p>
+        <h2 id="loginTitle">Customer Log In</h2>
+        <p class="login-intro">Log in to continue to checkout. You can browse products without an account.</p>
+        <form id="loginForm">
+            <label for="loginName">Your Name</label>
+            <input id="loginName" type="text" autocomplete="name" required minlength="2" placeholder="Enter your name">
+
+            <label for="loginEmail">Email Address</label>
+            <input id="loginEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+
+            <label for="loginPassword">Password</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" required minlength="4" placeholder="Enter a demo password">
+
+            <p class="demo-note">Demo login for this school project only. No real account or password is created, and do not enter a real password.</p>
+            <button type="submit" class="main-button">Log In</button>
+        </form>
+    </div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkoutModal" class="modal">
+    <div class="modal-box">
+        <button id="closeCheckout" class="close-button">&times;</button>
+
+        <p class="eyebrow">MONEILLA FINE JEWELRY</p>
+        <h2>Checkout</h2>
+
+        <form id="checkoutForm">
+            <label for="customerName">Customer Name</label>
+            <input id="customerName" type="text" required>
+
+            <label for="customerEmail">Email Address</label>
+            <input id="customerEmail" type="email" required>
+
+            <label for="customerPhone">Contact Number</label>
+            <input id="customerPhone" type="tel" required>
+
+            <label for="customerAddress">Delivery Address</label>
+            <textarea id="customerAddress" rows="3" required></textarea>
+
+            <h3>Choose Payment Method</h3>
+
+            <label class="payment-option">
+                <input type="radio" name="payment" value="Cash on Delivery" required>
+                <span>Cash on Delivery (COD)</span>
+            </label>
+
+            <label class="payment-option">
+                <input type="radio" name="payment" value="GCash">
+                <span>GCash (Demo)</span>
+            </label>
+
+            <label class="payment-option">
+                <input type="radio" name="payment" value="Credit/Debit Card">
+                <span>Credit / Debit Card (Demo)</span>
+            </label>
+
+            <div class="total-row checkout-total">
+                <span>Order Total</span>
+                <strong id="checkoutTotal">₱0.00</strong>
+            </div>
+
+            <p class="demo-note">
+                School project demonstration only. No real payment is processed.
+                Never enter actual card numbers, PINs, or payment passwords.
+            </p>
+
+            <button type="submit" class="main-button">Place Demo Order</button>
+        </form>
+    </div>
+</div>
+
+<!-- ORDER SUCCESS -->
+<div id="successModal" class="modal">
+    <div class="modal-box success-box">
+        <div class="success-icon">✓</div>
+        <p class="eyebrow">THANK YOU</p>
+        <h2>Order Confirmed!</h2>
+        <p>Your demo order has been placed successfully.</p>
+        <p>Order Number: <strong id="orderNumber"></strong></p>
+        <p>Payment: <strong id="orderPayment"></strong></p>
+        <section id="receiptContent" class="receipt-content" aria-label="Order receipt"></section>
+        <button id="printReceipt" class="main-button print-button" type="button">Print Receipt</button>
+        <button id="continueShopping" class="main-button" type="button">Continue Shopping</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
