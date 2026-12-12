@@ -26,7 +26,7 @@ const catalog = {
             "A simple circular pendant with clean lines and timeless appeal.",
             "A pearl-centered design with an elegant, statement-making finish."
         ],
-        price: 2500,
+        price: 15000,
         images: [
             "images/necklace1.jpg", "images/necklace2.jpg",
             "images/necklace3.jpg", "images/necklace4.jpg",
@@ -56,7 +56,7 @@ const catalog = {
             "A smooth cuff silhouette offers a minimalist accent with polished shine.",
             "A sparkling stone-inspired design brings a touch of glamour to evening looks."
         ],
-        price: 1000,
+        price: 10000,
         images: [
             "images/bracelet1.jpg", "images/bracelet2.jpg",
             "images/bracelet3.jpg", "images/bracelet4.jpg",
@@ -86,7 +86,7 @@ const catalog = {
             "Twisting gold lines create movement and a distinctive polished finish.",
             "A timeless design symbolizing connection, finished with elegant shine."
         ],
-        price: 500,
+        price: 10000,
         images: [
             "images/ring1.jpg", "images/ring2.jpg",
             "images/ring3.jpg", "images/ring4.jpg",
@@ -116,7 +116,7 @@ const catalog = {
             "Simple pearl studs offer understated sophistication for daily wear.",
             "A glamorous design with a statement finish for memorable occasions."
         ],
-        price: 400,
+        price: 5000,
         images: [
             "images/earring1.jpg", "images/earring2.jpg",
             "images/earring3.jpg", "images/earring4.jpg",
@@ -194,15 +194,10 @@ function readStorage(key, fallback) {
 
 let cart = readStorage("moneillaCart", []);
 let savedStock = readStorage("moneillaStock", null);
-let uploadedPhotos = readStorage("moneillaPhotos", {});
 let favorites = readStorage("moneillaFavorites", []);
 
 if (!Array.isArray(cart)) cart = [];
 if (!Array.isArray(favorites)) favorites = [];
-
-if (!uploadedPhotos || typeof uploadedPhotos !== "object") {
-    uploadedPhotos = {};
-}
 
 // RESTORE SAVED STOCK
 if (savedStock && typeof savedStock === "object") {
@@ -227,10 +222,6 @@ function saveStock() {
 
 function saveCart() {
     localStorage.setItem("moneillaCart", JSON.stringify(cart));
-}
-
-function savePhotos() {
-    localStorage.setItem("moneillaPhotos", JSON.stringify(uploadedPhotos));
 }
 
 function saveFavorites() {
@@ -356,7 +347,7 @@ function getProduct(id) {
 }
 
 function getImage(product) {
-    return uploadedPhotos[product.id] || product.image;
+    return product.image;
 }
 
 function getStock(product, size = "") {
@@ -388,6 +379,45 @@ function stockInformation(quantity) {
     };
 }
 
+// FAVORITES
+function toggleFavorite(productId) {
+    productId = Number(productId);
+
+    if (isFavorite(productId)) {
+        favorites = favorites.filter(id => id !== productId);
+    } else {
+        favorites.push(productId);
+    }
+
+    saveFavorites();
+    refreshProducts();
+    renderFavorites();
+    updateFavoritesCount();
+}
+
+function renderFavorites() {
+    const favoritesGrid = $("favoritesGrid");
+
+    if (!favoritesGrid) return;
+
+    const favoriteProducts = products.filter(product =>
+        isFavorite(product.id)
+    );
+
+    if (favoriteProducts.length === 0) {
+        favoritesGrid.innerHTML = `
+            <p class="empty-favorites">
+                You have no favorite products yet.
+            </p>
+        `;
+        return;
+    }
+
+    favoritesGrid.innerHTML = favoriteProducts
+        .map(product => productCard(product))
+        .join("");
+}
+
 // PRODUCT CARD
 function productCard(product) {
     const isRing = product.category === "Rings";
@@ -408,6 +438,7 @@ function productCard(product) {
                 aria-pressed="${isFavorite(product.id)}"
                 title="${isFavorite(product.id) ? "Remove from favorites" : "Add to favorites"}"
             >${isFavorite(product.id) ? "♥" : "♡"}</button>
+
             <img class="product-image"
                 src="${getImage(product)}"
                 alt="${product.name}"
@@ -456,227 +487,96 @@ function productCard(product) {
                 >
                     ${totalStock <= 0 ? "Out of Stock" : "Add to Cart"}
                 </button>
-
-                <button
-                    class="upload-button"
-                    data-action="upload"
-                    data-id="${product.id}"
-                    type="button"
-                >
-                    Upload Product Photo
-                </button>
-
-                <input
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    data-photo-input="${product.id}"
-                >
-
-                ${uploadedPhotos[product.id] ? `
-                    <button
-                        class="restore-button"
-                        data-action="restore"
-                        data-id="${product.id}"
-                        type="button"
-                    >
-                        Restore Original Photo
-                    </button>
-                ` : ""}
             </div>
         </article>
     `;
 }
 
-// FAVORITES PANEL
-function openFavorites() {
-    $("favoritesPanel").classList.add("active");
-    $("favoritesOverlay").classList.add("active");
-    renderFavorites();
-}
-
-function closeFavorites() {
-    $("favoritesPanel").classList.remove("active");
-    $("favoritesOverlay").classList.remove("active");
-}
-
-function toggleFavorite(productId) {
-    const id = Number(productId);
-
-    if (favorites.includes(id)) {
-        favorites = favorites.filter(savedId => savedId !== id);
-    } else {
-        favorites.push(id);
-    }
-
-    saveFavorites();
-    updateFavoritesCount();
-    refreshProducts();
-    renderFavorites();
-}
-
-function renderFavorites() {
-    const container = $("favoritesItems");
-    if (!container) return;
-
-    const savedProducts = favorites
-        .map(id => getProduct(id))
-        .filter(Boolean);
-
-    if (!savedProducts.length) {
-        container.innerHTML = `<p class="favorites-empty">You have no favorite jewelry yet. Tap the heart on a product to save it here.</p>`;
-        return;
-    }
-
-    container.innerHTML = savedProducts.map(product => `
-        <div class="favorite-line">
-            <img src="${getImage(product)}" alt="${product.name}">
-            <div class="favorite-line-info">
-                <span>${product.category}</span>
-                <h3>${product.name}</h3>
-                <strong>${money(product.price)}</strong>
-                ${product.category === "Rings" ? `
-                    <select class="favorite-ring-size" aria-label="Choose ring size">
-                        <option value="">Choose ring size</option>
-                        ${product.sizes.map(size => `
-                            <option value="${size}" ${getStock(product, size) <= 0 ? "disabled" : ""}>
-                                Size ${size} (${getStock(product, size)} available)
-                            </option>
-                        `).join("")}
-                    </select>
-                ` : ""}
-                <div class="favorite-line-actions">
-                    <button type="button" data-favorite-action="add" data-id="${product.id}" class="favorite-add-button">Add to Bag</button>
-                    <button type="button" data-favorite-action="remove" data-id="${product.id}" class="favorite-remove-button">Remove</button>
-                </div>
-            </div>
-        </div>
-    `).join("");
-}
-
-$("favoritesToggle").addEventListener("click", openFavorites);
-$("closeFavorites").addEventListener("click", closeFavorites);
-$("favoritesOverlay").addEventListener("click", closeFavorites);
-
-document.addEventListener("click", event => {
-    const heart = event.target.closest("[data-favorite]");
-    if (heart) {
-        toggleFavorite(heart.dataset.favorite);
-        return;
-    }
-
-    const actionButton = event.target.closest("[data-favorite-action]");
-    if (!actionButton) return;
-
-    const id = Number(actionButton.dataset.id);
-    const product = getProduct(id);
-    if (!product) return;
-
-    if (actionButton.dataset.favoriteAction === "remove") {
-        toggleFavorite(id);
-        return;
-    }
-
-    const favoriteLine = actionButton.closest(".favorite-line");
-    let size = "";
-
-    if (product.category === "Rings") {
-        size = favoriteLine.querySelector(".favorite-ring-size").value;
-        if (!size) {
-            alert("Please choose a ring size first.");
-            return;
-        }
-    }
-
-    const stock = getStock(product, size);
-    if (stock <= 0) {
-        alert("Sorry, this item is out of stock in that size.");
-        return;
-    }
-
-    const existing = cart.find(item => item.id === id && item.size === size);
-    if (existing) {
-        if (existing.quantity >= stock) {
-            alert("You have reached the available stock.");
-            return;
-        }
-        existing.quantity++;
-    } else {
-        cart.push({ id, size, quantity: 1 });
-    }
-
-    saveCart();
-    renderCart();
-    closeFavorites();
-    openCart();
-});
-
-// RENDER PRODUCTS
-function renderFeatured() {
-    const featured = [
-        products[0],
-        products[10],
-        products[20],
-        products[30]
-    ];
-
-    featuredProducts.innerHTML = featured.map(productCard).join("");
-}
-
-function renderProducts() {
-    let list = [...products];
+// DISPLAY PRODUCTS
+function refreshProducts() {
+    let filteredProducts = [...products];
 
     if (selectedCategory !== "all") {
-        list = list.filter(product =>
+        filteredProducts = filteredProducts.filter(product =>
             product.category === selectedCategory
         );
     }
 
-    const search = searchInput.value.toLowerCase().trim();
+    const searchText = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
 
-    if (search) {
-        list = list.filter(product =>
-            product.name.toLowerCase().includes(search) ||
-            product.category.toLowerCase().includes(search)
+    if (searchText) {
+        filteredProducts = filteredProducts.filter(product =>
+            product.name.toLowerCase().includes(searchText) ||
+            product.category.toLowerCase().includes(searchText) ||
+            product.description.toLowerCase().includes(searchText)
         );
     }
 
-    if (sortProducts.value === "low") {
-        list.sort((a, b) => a.price - b.price);
-    } else if (sortProducts.value === "high") {
-        list.sort((a, b) => b.price - a.price);
-    } else if (sortProducts.value === "name") {
-        list.sort((a, b) => a.name.localeCompare(b.name));
+    if (sortProducts) {
+        if (sortProducts.value === "low-high") {
+            filteredProducts.sort((a, b) => a.price - b.price);
+        }
+
+        if (sortProducts.value === "high-low") {
+            filteredProducts.sort((a, b) => b.price - a.price);
+        }
+
+        if (sortProducts.value === "name") {
+            filteredProducts.sort((a, b) =>
+                a.name.localeCompare(b.name)
+            );
+        }
     }
 
-    productGrid.innerHTML = list.length
-        ? list.map(productCard).join("")
-        : `<p>No products found.</p>`;
-}
+    productGrid.innerHTML = filteredProducts
+        .map(product => productCard(product))
+        .join("");
 
-function refreshProducts() {
-    renderFeatured();
-    renderProducts();
+    if (featuredProducts) {
+        const featured = products.slice(0, 4);
+
+        featuredProducts.innerHTML = featured
+            .map(product => productCard(product))
+            .join("");
+    }
+
     updateFavoritesCount();
 }
 
 // CATEGORY FILTERS
-document.querySelectorAll(".category-btn").forEach(button => {
+document.querySelectorAll("[data-category]").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".category-btn").forEach(item =>
-            item.classList.remove("active")
-        );
+        selectedCategory = button.dataset.category;
+
+        document.querySelectorAll("[data-category]").forEach(item => {
+            item.classList.remove("active");
+        });
 
         button.classList.add("active");
 
-        selectedCategory = button.dataset.category;
-
-        renderProducts();
+        refreshProducts();
     });
 });
 
-searchInput.addEventListener("input", renderProducts);
-sortProducts.addEventListener("change", renderProducts);
+// SEARCH AND SORT
+if (searchInput) {
+    searchInput.addEventListener("input", refreshProducts);
+}
+
+if (sortProducts) {
+    sortProducts.addEventListener("change", refreshProducts);
+}
+
+// FAVORITE BUTTON EVENTS
+document.addEventListener("click", event => {
+    const button = event.target.closest("[data-favorite]");
+
+    if (!button) return;
+
+    toggleFavorite(button.dataset.favorite);
+});
 
 // ADD TO CART
 document.addEventListener("click", event => {
@@ -684,41 +584,47 @@ document.addEventListener("click", event => {
 
     if (!button) return;
 
-    const id = Number(button.dataset.id);
-    const product = getProduct(id);
-    const card = button.closest(".product-card");
+    const productId = Number(button.dataset.id);
+    const product = getProduct(productId);
+
+    if (!product) return;
 
     let size = "";
 
     if (product.category === "Rings") {
-        size = card.querySelector(".ring-size").value;
+        const sizeSelect = $(`size-${product.id}`);
 
-        if (!size) {
+        if (!sizeSelect || !sizeSelect.value) {
             alert("Please select a ring size first.");
             return;
         }
+
+        size = sizeSelect.value;
     }
 
-    const available = getStock(product, size);
+    const availableStock = getStock(product, size);
 
-    const existing = cart.find(item =>
-        item.id === id && item.size === size
-    );
-
-    const currentQuantity = existing ? existing.quantity : 0;
-
-    if (currentQuantity >= available) {
-        alert("Sorry, there is not enough stock available.");
+    if (availableStock <= 0) {
+        alert("Sorry, this product is out of stock.");
         return;
     }
 
-    if (existing) {
-        existing.quantity++;
+    const existingItem = cart.find(item =>
+        item.id === product.id && item.size === size
+    );
+
+    if (existingItem) {
+        if (existingItem.quantity >= availableStock) {
+            alert("You have reached the available stock.");
+            return;
+        }
+
+        existingItem.quantity++;
     } else {
         cart.push({
-            id,
-            size,
-            quantity: 1
+            id: product.id,
+            quantity: 1,
+            size
         });
     }
 
@@ -727,7 +633,7 @@ document.addEventListener("click", event => {
     openCart();
 });
 
-// CART DISPLAY
+// RENDER CART
 function renderCart() {
     let total = 0;
     let quantity = 0;
@@ -1111,70 +1017,6 @@ $("continueShopping").addEventListener("click", () => {
     $("shop").scrollIntoView({
         behavior: "smooth"
     });
-});
-
-// PHOTO UPLOAD
-document.addEventListener("click", event => {
-    const button = event.target.closest(
-        '[data-action="upload"]'
-    );
-
-    if (button) {
-        const card = button.closest(".product-card");
-
-        card.querySelector('input[type="file"]').click();
-    }
-
-    const restore = event.target.closest(
-        '[data-action="restore"]'
-    );
-
-    if (restore) {
-        const id = restore.dataset.id;
-
-        delete uploadedPhotos[id];
-
-        savePhotos();
-        refreshProducts();
-    }
-});
-
-// PHOTO UPLOAD VALIDATION
-document.addEventListener("change", event => {
-    const input = event.target.closest("[data-photo-input]");
-
-    if (!input || !input.files[0]) return;
-
-    const file = input.files[0];
-
-    if (!file.type.startsWith("image/")) {
-        alert("Please choose an image.");
-        return;
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-        alert("Please use an image smaller than 2 MB.");
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        try {
-            uploadedPhotos[input.dataset.photoInput] = reader.result;
-
-            savePhotos();
-            refreshProducts();
-
-            alert("Product picture updated!");
-        } catch {
-            alert(
-                "Image storage is full. Please use a smaller picture."
-            );
-        }
-    };
-
-    reader.readAsDataURL(file);
 });
 
 // INITIALIZE WEBSITE
