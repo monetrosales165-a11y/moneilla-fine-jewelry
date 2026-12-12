@@ -1,3 +1,4 @@
+
 /* ======================================
    MONEILLA FINE JEWELRY STORE
 ====================================== */
@@ -396,7 +397,7 @@ function toggleFavorite(productId) {
 }
 
 function renderFavorites() {
-    const favoritesGrid = $("favoritesGrid");
+    const favoritesGrid = $("favoritesItems");
 
     if (!favoritesGrid) return;
 
@@ -416,6 +417,35 @@ function renderFavorites() {
     favoritesGrid.innerHTML = favoriteProducts
         .map(product => productCard(product))
         .join("");
+}
+
+// OPEN AND CLOSE FAVORITES PANEL
+function openFavorites() {
+    $("favoritesPanel").classList.add("active");
+    $("favoritesOverlay").classList.add("active");
+
+    renderFavorites();
+}
+
+function closeFavorites() {
+    $("favoritesPanel").classList.remove("active");
+    $("favoritesOverlay").classList.remove("active");
+}
+
+const favoritesToggle = $("favoritesToggle");
+const closeFavoritesButton = $("closeFavorites");
+const favoritesOverlay = $("favoritesOverlay");
+
+if (favoritesToggle) {
+    favoritesToggle.addEventListener("click", openFavorites);
+}
+
+if (closeFavoritesButton) {
+    closeFavoritesButton.addEventListener("click", closeFavorites);
+}
+
+if (favoritesOverlay) {
+    favoritesOverlay.addEventListener("click", closeFavorites);
 }
 
 // PRODUCT CARD
@@ -530,9 +560,11 @@ function refreshProducts() {
         }
     }
 
-    productGrid.innerHTML = filteredProducts
-        .map(product => productCard(product))
-        .join("");
+    if (productGrid) {
+        productGrid.innerHTML = filteredProducts
+            .map(product => productCard(product))
+            .join("");
+    }
 
     if (featuredProducts) {
         const featured = products.slice(0, 4);
